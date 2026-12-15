@@ -15,7 +15,7 @@ exports.signup = (req, res) => {
     firstName: req.body.firstName,
     lastName: req.body.lastName,
     balance: req.body.balance,
-    budget: req.body.badget,
+    budget: req.body.budget,
   });
 
   user.save((err, user) => {
@@ -34,7 +34,7 @@ exports.signin = (req, res) => {
   User.findOne({
     username: req.body.username
   })
-    // .populate("transactions", "-__v")
+    .populate("transactions", "-__v")
     // .populate("roles", "-__v")
     .exec((err, user) => {
       if (err) {

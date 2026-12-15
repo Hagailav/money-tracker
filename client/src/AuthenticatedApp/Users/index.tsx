@@ -15,7 +15,7 @@ const Users = () => {
       <Stack direction='row' justifyContent='space-between'>
         <PersonalDetails user={user}/>
         <Divider orientation="vertical" sx={{height: 'auto'}}></Divider>
-        <BalanceDetails/>
+        <BalanceDetails user={user}/>
       </Stack>
     </CardContent>
   </Card>

@@ -5,6 +5,7 @@ import { pink } from '@mui/material/colors';
 import { addTransaction } from "../../services/user.service";
 import * as AuthService from "../../services/auth.service";
 import IUser from "../../types/user.type";
+import { useAlert } from "../../providers/Alert";
 
 const GreenSwitch = styled(Switch)(({ theme }) => ({
   '& .MuiSwitch-switchBase.Mui-checked': {
@@ -21,11 +22,13 @@ const GreenSwitch = styled(Switch)(({ theme }) => ({
 interface NewTransactionDialogProps {
   open: boolean;
   handleClose: () => void;
+  onTransactionAdded: (user: IUser) => void;
 }
 
 const selectOptions = ['אוכל', 'ביגוד', 'תרבות', 'דלק', 'שונות'];
 
-const NewTransactionDialog = ({open, handleClose}: NewTransactionDialogProps) => {
+const NewTransactionDialog = ({open, handleClose, onTransactionAdded}: NewTransactionDialogProps) => {
+  const alert = useAlert();
   const [catagory, setCatagory] = useState('');
   const [discription, setDiscription] = useState('');
   const [amount, setAmount] = useState(0);
@@ -41,8 +44,15 @@ const NewTransactionDialog = ({open, handleClose}: NewTransactionDialogProps) =>
 
   const handleSubmit = () => {
     const user = (AuthService.getCurrentUser() as IUser);
-    addTransaction(amount, new Date().toLocaleString(), discription, catagory, type, user.id);
-    handleClose();
+    addTransaction(amount, new Date().toISOString(), discription, catagory, type, user.id)
+      .then((updatedUser) => {
+        onTransactionAdded(updatedUser);
+        setDiscription('');
+        setAmount(0);
+        setCatagory('');
+        handleClose();
+      })
+      .catch(() => alert.error('שמירת הטרנזקציה נכשלה'));
   }
 
   return (
@@ -63,7 +73,7 @@ const NewTransactionDialog = ({open, handleClose}: NewTransactionDialogProps) =>
                     label="קטגוריה" 
                     onChange={handleChange} 
                     sx={{m: '5px', width: '200px', color: 'black'}}>
-              {selectOptions.map(x => <MenuItem value={x}>{x}</MenuItem>)}
+              {selectOptions.map(x => <MenuItem key={x} value={x}>{x}</MenuItem>)}
             </Select>
           </FormControl>
           <Stack direction='row' alignItems='center'>

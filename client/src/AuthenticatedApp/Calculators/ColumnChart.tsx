@@ -1,11 +1,9 @@
 import Chart from "react-apexcharts";
-const series = [{
-  name: 'הוצאות',
-  data: [44, 55, 57, 56, 61, 58, 63, 60, 66]
-  }, {
-  name: 'הכנסות',
-  data: [76, 85, 101, 98, 87, 105, 91, 114, 94]
-}]
+import ITransaction from "../../types/transaction.type";
+import { monthlyTotals } from "../../common/transactions";
+
+const MONTHS_TO_SHOW = 6;
+
 var options = {
   // colors: ['green', 'red'],
   plotOptions: {
@@ -22,19 +20,28 @@ var options = {
     show: true,
     width: 2,
     colors: ['transparent']
-  },
-  xaxis: {
-    categories: ['Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
   }
 };
 
-const ColumnChart = () => (
-  <Chart
-    options={options}
-    series={series}
-    type="bar"
-    width="400px"
-  />
-);
+interface ColumnChartProps {
+  transactions: ITransaction[];
+}
+
+const ColumnChart = ({transactions}: ColumnChartProps) => {
+  const months = monthlyTotals(transactions, MONTHS_TO_SHOW);
+  const series = [
+    { name: 'הוצאות', data: months.map(m => m.expense) },
+    { name: 'הכנסות', data: months.map(m => m.income) },
+  ];
+
+  return (
+    <Chart
+      options={{...options, xaxis: { categories: months.map(m => m.label) }}}
+      series={series}
+      type="bar"
+      width="400px"
+    />
+  );
+};
 
 export default ColumnChart;

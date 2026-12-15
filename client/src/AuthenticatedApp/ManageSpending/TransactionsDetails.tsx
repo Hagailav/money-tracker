@@ -3,13 +3,16 @@ import moment from "moment";
 import { useState } from "react";
 import IUser from "../../types/user.type";
 import NewTransactionDialog from "./NewTransactionDialog";
+import { getTransactions } from "../../common/transactions";
 
 interface TransactionDetailsProps{
   user: IUser;
+  onTransactionAdded: (user: IUser) => void;
 }
 
-const TransactionDetails = ({user} : TransactionDetailsProps) => {
+const TransactionDetails = ({user, onTransactionAdded} : TransactionDetailsProps) => {
   const [open, setOpen] = useState(false);
+  const transactions = [...getTransactions(user)].reverse();
 
 
   const handleClickOpen = () => {
@@ -33,16 +36,16 @@ const TransactionDetails = ({user} : TransactionDetailsProps) => {
     <TableContainer sx={{ height: '300px' }}>
     <Table sx={{ height: "max-content" }}>
       <TableBody>
-        {user.transactions.map(({id, date, catagory, amount, type}) => 
-        <TableRow key={id}>
+        {transactions.map(({_id, date, catagory, amount, type}) => 
+        <TableRow key={_id}>
           <TableCell>{moment(date).calendar()}</TableCell>
           <TableCell>{catagory}</TableCell>
-          {type==='deposit' ? <TableCell sx={{color: 'green', fontWeight: 'bold'}}>{amount}+</TableCell> : <TableCell sx={{color: 'red', fontWeight: 'bold'}}>{amount}-</TableCell>}
+          {type === 'income' ? <TableCell sx={{color: 'green', fontWeight: 'bold'}}>{amount}+</TableCell> : <TableCell sx={{color: 'red', fontWeight: 'bold'}}>{amount}-</TableCell>}
         </TableRow>)}
       </TableBody>
     </Table>
     </TableContainer>
-    <NewTransactionDialog open={open} handleClose={handleClose}></NewTransactionDialog>
+    <NewTransactionDialog open={open} handleClose={handleClose} onTransactionAdded={onTransactionAdded}></NewTransactionDialog>
   </Stack>
 )};
 

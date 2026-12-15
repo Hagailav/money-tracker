@@ -1,9 +1,18 @@
 import { Stack, Typography } from "@mui/material";
-import { useState } from "react";
+import moment from "moment";
 import CircularProgressWithLabel from "./CircularProgressWithLabel";
+import IUser from "../../types/user.type";
+import { getTransactions, inMonth, isExpense, sumAmounts } from "../../common/transactions";
 
-const MonthSpending = () => {
-  const [progress] = useState<number>(75);
+interface MonthSpendingProps {
+  user: IUser;
+}
+
+const MonthSpending = ({user}: MonthSpendingProps) => {
+  const budget = Number(user.budget) || 0;
+  const now = moment();
+  const spent = sumAmounts(getTransactions(user).filter(t => isExpense(t) && inMonth(t, now)));
+  const progress = budget > 0 ? Math.round((spent / budget) * 100) : 0;
 
   return (
   <Stack sx={{width: '300px'}} justifyContent='space-evenly' alignItems='center'>
@@ -13,11 +22,11 @@ const MonthSpending = () => {
     </Stack>
     <Stack direction='row' justifyContent='space-around' sx={{width: 'inherit'}}>
       <Stack>
-        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F8A1A1'}}>200₪</Typography>
+        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F8A1A1'}}>{spent}₪</Typography>
         <Typography variant='caption'>הוצאת החודש</Typography>
       </Stack>
       <Stack>
-        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F87373'}}>60₪</Typography>
+        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F87373'}}>{budget - spent}₪</Typography>
         <Typography variant='caption' sx={{fontWeight: 'bold'}}>נשאר לבזבז</Typography>
       </Stack>
     </Stack>

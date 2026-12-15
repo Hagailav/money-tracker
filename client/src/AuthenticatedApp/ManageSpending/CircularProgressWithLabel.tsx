@@ -9,7 +9,7 @@ interface CircularProgressWithLabelProps {
 const CircularProgressWithLabel = ({amount} : CircularProgressWithLabelProps) => {
   return (
     <Box sx={{ position: 'relative', display: 'inline-flex', width: '110px' }}>
-      <CircularProgress thickness={1.5} variant="determinate" style={{width: '110px', height: '110px', color: '#F87373'}} value={amount}/>
+      <CircularProgress thickness={1.5} variant="determinate" style={{width: '110px', height: '110px', color: '#F87373'}} value={Math.min(amount, 100)}/>
       <Box
         sx={{
           top: 0,

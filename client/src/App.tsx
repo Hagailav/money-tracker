@@ -1,12 +1,12 @@
 import React, { Suspense, lazy } from "react";
 import { useState, useEffect } from "react";
-import { CircularProgress } from '@mui/material';
+import { CircularProgress } from "@mui/material";
 import * as AuthService from "./services/auth.service";
-import IUser from './types/user.type';
+import IUser from "./types/user.type";
 import EventBus from "./common/EventBus";
 
-const AuthenticatedApp = lazy(() => import('./AuthenticatedApp'));
-const UnauthenticatedApp = lazy(() => import('./UnauthenticatedApp'));
+const AuthenticatedApp = lazy(() => import("./AuthenticatedApp"));
+const UnauthenticatedApp = lazy(() => import("./UnauthenticatedApp"));
 
 const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<IUser | undefined>(undefined);

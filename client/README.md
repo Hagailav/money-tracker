@@ -91,13 +91,10 @@ Integration (run back-end & front-end on same server/port)
 > [Integrate React with Node Express](https://bezkoder.com/integrate-react-express-same-server-port/)
 
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project uses [Vite](https://vitejs.dev/).
 
 ### Set port
-.env
-```
-PORT=8081
-```
+The dev server port (8081) is set in `vite.config.mts`.
 
 ## Project setup
 

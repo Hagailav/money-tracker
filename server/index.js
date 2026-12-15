@@ -20,7 +20,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 db.mongoose
-  .connect(`mongodb+srv://${dbConfig.HOST}:${dbConfig.PASSWORD}/${dbConfig.DB}`, {
+  .connect(dbConfig.URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true
   })
