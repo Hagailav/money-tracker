@@ -1,5 +1,13 @@
 # React Typescript Authentication example with Hooks, Axios and Rest API
 
+## Scanning receipts
+
+In a new expense, select **סריקת קבלה מתמונה** and take a photo or choose an image from Photos or Files. The available choices depend on the device. Use a clear, upright image with the store name and total visible. Review the suggested amount and description before saving.
+
+The scanner suggests an editable expense category using Hebrew and English keywords in the store name, then the receipt text. If there is no clear match, the current category stays selected.
+
+Hebrew and English OCR runs in the browser. The first scan downloads the engine and language data from the app. Receipt images are not uploaded or saved with transactions. PDFs are not supported.
+
 Build React Typescript Authentication and Authorization example using React Hooks, React Router, Axios and Bootstrap (without Redux):
 - JWT Authentication Flow for User Signup & User Login
 - Project Structure for React Typescript Authentication (without Redux) with React Router & Axios

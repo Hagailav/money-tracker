@@ -4,7 +4,8 @@ import {
   useMediaQuery, useTheme
 } from '@mui/material';
 import CloseRounded from '@mui/icons-material/CloseRounded';
-import { useState } from 'react';
+import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
+import { useEffect, useRef, useState } from 'react';
 import { addTransaction } from '../../services/user.service';
 import * as AuthService from '../../services/auth.service';
 import { CATEGORIES } from '../../common/categories';
@@ -27,11 +28,50 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
   const [amount, setAmount] = useState('');
   const [type, setType] = useState<TransactionType>('expense');
   const [saving, setSaving] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const scan = useRef<AbortController | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => scan.current?.abort(), []);
+
+  const readReceipt = async (file: File) => {
+    const controller = new AbortController();
+    scan.current = controller;
+    setScanning(true);
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setScanning(false);
+      alert.error('הסריקה ארכה זמן רב מדי. נסו שוב או הזינו את הפרטים ידנית');
+    }, 90000);
+    controller.signal.addEventListener('abort', () => window.clearTimeout(timeout), { once: true });
+    try {
+      const { scanReceipt } = await import('../../services/receipt');
+      const { store, amount, category } = await scanReceipt(file, controller.signal);
+      if (controller.signal.aborted) return;
+      if (amount) setAmount(amount);
+      if (store) setDiscription(store);
+      if (category) setCatagory(category);
+      if (!amount) alert.warning('הסכום לא זוהה. הזינו אותו ידנית');
+      else if (!store) alert.warning('שם העסק לא זוהה. בדקו את הסכום והשלימו את התיאור');
+      else if (!category) alert.info('הקטגוריה לא זוהתה. בחרו קטגוריה לפני השמירה');
+      else alert.info('בדקו את הסכום, שם העסק והקטגוריה לפני השמירה');
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        console.error('Receipt scan failed', error);
+        alert.error('סריקת הקבלה נכשלה. נסו תמונה ברורה יותר או הזינו את הפרטים ידנית');
+      }
+    } finally {
+      window.clearTimeout(timeout);
+      if (!controller.signal.aborted) setScanning(false);
+    }
+  };
 
   const amountValue = Number(amount);
   const isValid = amountValue > 0;
 
   const closeDialog = () => {
+    scan.current?.abort();
+    setScanning(false);
     setCatagory(CATEGORIES[1].name);
     setDiscription('');
     setAmount('');
@@ -40,7 +80,7 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
   };
 
   const handleSubmit = () => {
-    if (!isValid || saving) return;
+    if (!isValid || saving || scanning) return;
     const user = AuthService.getCurrentUser();
     setSaving(true);
     addTransaction(amountValue, Date.now().toString(), discription, catagory, type, user.id)
@@ -69,6 +109,7 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
           onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}
         >
           <ToggleButtonGroup
+            disabled={scanning}
             exclusive
             fullWidth
             value={type}
@@ -79,8 +120,34 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
             <ToggleButton value='income'>הכנסה</ToggleButton>
           </ToggleButtonGroup>
 
+          {type === 'expense' && (
+            <Box>
+              <Button
+                fullWidth
+                variant='outlined'
+                startIcon={<ReceiptLongRounded />}
+                disabled={scanning || saving}
+                onClick={() => picker.current?.click()}
+              >
+                {scanning ? 'סורק קבלה...' : 'סריקת קבלה מתמונה'}
+              </Button>
+              <input
+                ref={picker}
+                type='file'
+                accept='image/*'
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void readReceipt(file);
+                }}
+              />
+            </Box>
+          )}
+
           <TextField
             label='סכום'
+            disabled={scanning}
             type='number'
             value={amount}
             autoFocus
@@ -91,6 +158,7 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
 
           <TextField
             label='תיאור'
+            disabled={scanning}
             value={discription}
             onChange={(e) => setDiscription(e.target.value)}
           />
@@ -107,6 +175,7 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
                     <Chip
                       key={name}
                       label={name}
+                      disabled={scanning}
                       icon={<Icon />}
                       onClick={() => setCatagory(name)}
                       color={selected ? 'primary' : 'default'}
@@ -124,7 +193,7 @@ const NewTransactionDialog = ({ open, handleClose, onSaved }: NewTransactionDial
         <Button color='inherit' onClick={closeDialog}>
           ביטול
         </Button>
-        <Button variant='contained' onClick={handleSubmit} disabled={!isValid || saving}>
+        <Button variant='contained' onClick={handleSubmit} disabled={!isValid || saving || scanning}>
           {saving ? 'שומר...' : 'שמירה'}
         </Button>
       </DialogActions>

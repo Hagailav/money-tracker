@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
 
 // API calls go to /api on the same origin and are proxied to the Express server,
 // so the app also works when opened from a phone on the local network.
@@ -15,6 +16,13 @@ const apiProxy = {
 export default defineConfig({
   plugins: [
     react(),
+    viteStaticCopy({
+      targets: [{
+        src: 'node_modules/@tesseract.js-data/{heb,eng}/4.0.0_best_int/*.traineddata.gz',
+        dest: 'ocr',
+        rename: { stripBase: true },
+      }],
+    }),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
@@ -40,8 +48,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // Fontsource ships every script subset; the app only needs Hebrew + Latin.
-        globIgnores: ['**/rubik-{arabic,cyrillic,cyrillic-ext}-*.woff2'],
+        // Only cache Hebrew + Latin fonts, and download the OCR engine on demand.
+        globIgnores: ['**/rubik-{arabic,cyrillic,cyrillic-ext}-*.woff2', '**/tesseract-core-*.js'],
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
       },

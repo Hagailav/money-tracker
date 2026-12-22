@@ -10,6 +10,8 @@
     "@material-ui/icons": "^4.11.3",
     "@mui/icons-material": "^5.8.2",
     "@mui/material": "^5.8.2",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/heb": "^1.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^11.2.7",
     "@testing-library/user-event": "^12.8.3",
@@ -27,6 +29,8 @@
     "react-dom": "^17.0.2",
     "react-router-dom": "^6.3.0",
     "stylis-plugin-rtl": "^2.1.1",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0",
     "typescript": "^5.9.3",
     "web-vitals": "^1.1.2",
     "yup": "^0.32.9"
@@ -42,12 +46,14 @@
     "test": "vitest"
   },
   "devDependencies": {
+    "@rolldown/binding-win32-x64-msvc": "^1.5.1",
     "@types/node": "^24.19.5",
     "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^5.2.0",
     "jsdom": "^27.4.0",
     "vite": "^8.4.3",
     "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-static-copy": "^4.1.1",
     "vitest": "^5.1.2"
   }
 }
