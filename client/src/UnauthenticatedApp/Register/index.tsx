@@ -1,21 +1,11 @@
-import { Button, Card, Stepper, StepLabel, Step, Stack, Typography, styled, TextField } from '@mui/material';
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import {
+  Button, InputAdornment, Link, Stack, Step, StepLabel, Stepper, TextField
+} from '@mui/material';
+import { FormEvent, useState } from 'react';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import AuthLayout from '../AuthLayout';
 import { register } from '../../services/auth.service';
-
-const MyStepper = styled(Stepper)(({ theme }) => ({
-    "& .muirtl-13vlute-MuiSvgIcon-root-MuiStepIcon-root.Mui-active": { color: "#F87373" },
-    "& .muirtl-13730g4-MuiStepIcon-text": {fill: 'white'},
-}));
-
-const StyledButton = styled(Button)`
-  border: '1px solid';
-  color: #F87373;
-  &:hover {
-    background-color: #F87373;
-    color: white;
-  }
-`;
+import { useAlert } from '../../providers/Alert';
 
 const steps = [
   'פרטים אישיים',
@@ -25,76 +15,106 @@ const steps = [
 
 const Register = () => {
   const navigate = useNavigate();
+  const alert = useAlert();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [balance, setBalance] = useState(0);
-  const [budget, setBudget] = useState(0);
+  const [balance, setBalance] = useState('0');
+  const [budget, setBudget] = useState('0');
+  const [activeStep, setActiveStep] = useState(0);
+  const [loading, setLoading] = useState(false);
 
+  const isLastStep = activeStep === steps.length - 1;
+  const canContinue = [
+    firstName.trim() !== '',
+    username.trim() !== '' && password !== '' && email.trim() !== '',
+    true,
+  ][activeStep];
 
   const handleRegister = () => {
-    register(username, email, password, firstName, lastName, balance, budget).then(
-      (response) => {
+    setLoading(true);
+    register(username, email, password, firstName, lastName, Number(balance), Number(budget)).then(
+      () => {
+        alert.success('נרשמתם בהצלחה! אפשר להתחבר');
         navigate('/');
       },
       (error) => {
+        setLoading(false);
         const resMessage =
           (error.response &&
             error.response.data &&
             error.response.data.message) ||
           error.message ||
           error.toString();
+        alert.error(resMessage);
       }
     );
   };
 
-  const [activeStep, setActiveStep] = useState(0);
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!canContinue) return;
+    if (isLastStep) handleRegister();
+    else setActiveStep(activeStep + 1);
+  };
 
-  const handleNextStep = () => {
-    setActiveStep(activeStep + 1)
-  }
+  const shekel = { endAdornment: <InputAdornment position='end'>₪</InputAdornment> };
 
   return (
-    <Card sx={{alignSelf: 'center', width: '600px',height: '450px'}}>
-      <Stack justifyContent='space-around' sx={{height: '100%'}}>
-        <Typography color='#F87373' variant='h5' sx={{alignSelf: 'center', fontWeight: 'bold'}}>הרשמה</Typography>
-        {activeStep === 0 && 
-        <Stack alignItems='center' sx={{justifyContent: 'space-between'}}>
-          <TextField label="שם" value={firstName}
-                    onInput={e => setFirstName((e.target as HTMLInputElement).value)} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-          <TextField label="שם משפחה" value={lastName}
-                    onInput={e => setLastName((e.target as HTMLInputElement).value)} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-        </Stack>}
-        {activeStep === 1 && 
-        <Stack alignItems='center' sx={{justifyContent: 'space-between'}}>
-          <TextField label="מייל" value={email}
-                    onInput={e => setEmail((e.target as HTMLInputElement).value)} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-          <TextField label="שם משתמש" value={username}
-                    onInput={e => setUsername((e.target as HTMLInputElement).value)} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-          <TextField label="סיסמה" value={password}
-                    onInput={e => setPassword((e.target as HTMLInputElement).value)} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-        </Stack>}
-        {activeStep === 2 && 
-        <Stack alignItems='center' sx={{justifyContent: 'space-between'}}>
-          <TextField label="מאזן בסיסי בשקלים" value={balance}
-                    onInput={e => setBalance((Number)((e.target as HTMLInputElement).value))} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-          <TextField label="תקציב חודשי" value={budget}
-                    onInput={e => setBudget((Number)((e.target as HTMLInputElement).value))} variant="outlined" sx={{width: '500px', m: '10px'}}/>
-        </Stack>}
-        <StyledButton onClick={activeStep === 2 ? handleRegister : handleNextStep} variant='outlined' sx={{color: '#F87373', border: '1px solid', width: '100px', alignSelf: 'center'}}>
-            {activeStep === 2 ? 'סיום' : 'הבא'}
-        </StyledButton>
-        <MyStepper activeStep={activeStep} alternativeLabel>
-          {steps.map((label) => (
-            <Step key={label} completed={false}>
-              <StepLabel>{label}</StepLabel>
-            </Step>
-          ))}
-        </MyStepper>
+    <AuthLayout title='הרשמה'>
+      <Stepper activeStep={activeStep} alternativeLabel sx={{ mb: 3 }}>
+        {steps.map((label) => (
+          <Step key={label}>
+            <StepLabel>{label}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
+
+      <Stack component='form' spacing={2} onSubmit={handleSubmit}>
+        {activeStep === 0 && (
+          <>
+            <TextField label='שם' value={firstName} autoComplete='given-name'
+              onChange={(e) => setFirstName(e.target.value)} />
+            <TextField label='שם משפחה' value={lastName} autoComplete='family-name'
+              onChange={(e) => setLastName(e.target.value)} />
+          </>
+        )}
+        {activeStep === 1 && (
+          <>
+            <TextField label='מייל' type='email' value={email} autoComplete='email'
+              onChange={(e) => setEmail(e.target.value)} />
+            <TextField label='שם משתמש' value={username} autoComplete='username'
+              onChange={(e) => setUsername(e.target.value)} />
+            <TextField label='סיסמה' type='password' value={password} autoComplete='new-password'
+              onChange={(e) => setPassword(e.target.value)} />
+          </>
+        )}
+        {activeStep === 2 && (
+          <>
+            <TextField label='מאזן בסיסי בשקלים' type='number' value={balance} InputProps={shekel}
+              inputProps={{ inputMode: 'numeric' }} onChange={(e) => setBalance(e.target.value)} />
+            <TextField label='תקציב חודשי' type='number' value={budget} InputProps={shekel}
+              inputProps={{ inputMode: 'numeric', min: 0 }} onChange={(e) => setBudget(e.target.value)} />
+          </>
+        )}
+
+        <Stack direction='row' spacing={1.5} sx={{ pt: 1 }}>
+          {activeStep > 0 && (
+            <Button variant='outlined' size='large' fullWidth onClick={() => setActiveStep(activeStep - 1)}>
+              חזרה
+            </Button>
+          )}
+          <Button type='submit' variant='contained' size='large' fullWidth disabled={!canContinue || loading}>
+            {isLastStep ? 'סיום' : 'הבא'}
+          </Button>
+        </Stack>
+        <Link component={RouterLink} to='/' color='secondary' textAlign='center' underline='hover'>
+          כבר יש לכם משתמש? התחברו
+        </Link>
       </Stack>
-    </Card>
+    </AuthLayout>
   );
 };
 

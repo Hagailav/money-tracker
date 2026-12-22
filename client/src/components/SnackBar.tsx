@@ -18,11 +18,12 @@ export const SnackBar = ({
     onClose={handleClose}
     anchorOrigin={{
       vertical: 'bottom',
-      horizontal: 'right'
+      horizontal: 'center'
     }}
     autoHideDuration={4000}
+    sx={{ bottom: { xs: 'calc(96px + env(safe-area-inset-bottom))', md: 24 } }}
   >
-    <Alert onClose={handleClose} severity={severity}>
+    <Alert onClose={handleClose} severity={severity} variant='filled' sx={{ borderRadius: 3, width: '100%' }}>
       {message}
     </Alert>
   </Snackbar>

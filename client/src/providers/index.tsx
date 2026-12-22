@@ -3,6 +3,7 @@ import { CssBaseline } from '@mui/material';
 import { AppThemeProvider } from './ThemeProvider';
 import Rtl from './Rtl';
 import { AlertProvider } from './Alert';
+import ReloadPrompt from '../components/ReloadPrompt';
 
 const Providers = ({ children }: { children: JSX.Element }) => (
   <Rtl>
@@ -10,7 +11,10 @@ const Providers = ({ children }: { children: JSX.Element }) => (
       <CssBaseline />
       <BrowserRouter>
         <AlertProvider>
-          {children}
+          <>
+            {children}
+            <ReloadPrompt />
+          </>
         </AlertProvider>
       </BrowserRouter>
     </AppThemeProvider>

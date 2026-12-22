@@ -1,23 +1,18 @@
-import { Box, IconButton, useTheme } from '@mui/material';
+import { IconButton, Tooltip } from '@mui/material';
 import DarkModeRounded from '@mui/icons-material/DarkModeRounded';
 import LightModeRounded from '@mui/icons-material/LightModeRounded';
 import { useColorMode } from '../../../providers/ThemeProvider';
 
 const ColorModeButton = () => {
   const { isDarkMode, toggleColorMode } = useColorMode();
-  const theme = useTheme();
+  const label = isDarkMode ? 'מצב בהיר' : 'מצב כהה';
+
   return (
-    <Box
-      sx={{
-        backgroundColor: theme.palette.primary.dark,
-        borderRadius: '5px',
-        marginLeft: '6px'
-      }}
-    >
-      <IconButton onClick={toggleColorMode}>
+    <Tooltip title={label}>
+      <IconButton onClick={toggleColorMode} aria-label={label}>
         {isDarkMode ? <LightModeRounded /> : <DarkModeRounded />}
       </IconButton>
-    </Box>
+    </Tooltip>
   );
 };
 

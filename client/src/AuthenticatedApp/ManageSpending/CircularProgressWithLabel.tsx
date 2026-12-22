@@ -1,59 +1,55 @@
-import CircularProgress from '@mui/material/CircularProgress';
-import {Typography} from '@mui/material';
-import Box from '@mui/material/Box';
+import { alpha, Box, CircularProgress, Typography } from '@mui/material';
 
 interface CircularProgressWithLabelProps {
-  amount: number
+  amount: number;
 }
 
-const CircularProgressWithLabel = ({amount} : CircularProgressWithLabelProps) => {
+const SIZE = 168;
+
+const CircularProgressWithLabel = ({ amount }: CircularProgressWithLabelProps) => {
+  const color = amount > 95 ? 'error.main' : 'primary.main';
+
   return (
-    <Box sx={{ position: 'relative', display: 'inline-flex', width: '110px' }}>
-      <CircularProgress thickness={1.5} variant="determinate" style={{width: '110px', height: '110px', color: '#F87373'}} value={amount}/>
+    <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+      <CircularProgress
+        variant='determinate'
+        value={100}
+        size={SIZE}
+        thickness={4}
+        sx={{ color: (theme) => alpha(theme.palette.primary.main, 0.12) }}
+      />
+      <CircularProgress
+        variant='determinate'
+        value={Math.min(amount, 100)}
+        size={SIZE}
+        thickness={4}
+        sx={{
+          color,
+          position: 'absolute',
+          top: 0,
+          insetInlineStart: 0,
+          '& .MuiCircularProgress-circle': { strokeLinecap: 'round' },
+        }}
+      />
       <Box
         sx={{
-          top: 0,
-          left: 0,
-          bottom: 0,
-          right: 0,
           position: 'absolute',
+          inset: 0,
           display: 'flex',
+          flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Typography variant="h4" color="text.secondary">
+        <Typography variant='h4' sx={{ color }} dir='ltr'>
           {`${amount}%`}
+        </Typography>
+        <Typography variant='caption' color='text.secondary'>
+          מהתקציב
         </Typography>
       </Box>
     </Box>
   );
-}
+};
 
 export default CircularProgressWithLabel;
-
-// CircularProgressWithLabel.propTypes = {
-//   /**
-//    * The value of the progress indicator for the determinate variant.
-//    * Value between 0 and 100.
-//    * @default 0
-//    */
-//   value: PropTypes.number.isRequired,
-// };
-
-// const CircularStatic = () => {
-//   const [progress, setProgress] = React.useState(10);
-
-//   React.useEffect(() => {
-//     const timer = setInterval(() => {
-//       setProgress((prevProgress) => (prevProgress >= 100 ? 0 : prevProgress + 10));
-//     }, 800);
-//     return () => {
-//       clearInterval(timer);
-//     };
-//   }, []);
-
-//   return <CircularProgressWithLabel value={progress} />;
-// }
-
-// export default CircularStatic;

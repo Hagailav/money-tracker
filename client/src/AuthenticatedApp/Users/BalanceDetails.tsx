@@ -1,57 +1,47 @@
-import { Stack, Typography } from "@mui/material";
+import {
+  Card, CardContent, Stack, Typography
+} from '@mui/material';
 import saving from '../../assets/saving.png';
 import broken from '../../assets/broken.png';
-import * as AuthService from "../../services/auth.service";
+import StatBox from '../../components/StatBox';
+import { formatMoney, totals } from '../../common/finance';
+import { brand } from '../../providers/ThemeProvider/createAppTheme';
+import IUser from '../../types/user.type';
 
-const BalanceDetails = () => {
-  const user = AuthService.getCurrentUser();
-  const balance = user.transactions.reduce((bal: any, curr: any) => {
-    if (curr.type === 'income') {
-      bal += curr.amount;
-    }
-    else {
-      bal -= curr.amount
-    }
+const BalanceDetails = ({ user }: { user: IUser }) => {
+  const { income, expense, balance } = totals(user);
 
-    return bal;
-  }, user.balance);
-
-  const incomes = user.transactions.reduce((income: any, curr: any) => {
-    if (curr.type === 'income') {
-      income += curr.amount;
-    }
-
-    return income;
-  }, 0);
-
-  const outcomes = user.transactions.reduce((outcome: any, curr: any) => {
-    if (curr.type === 'expense') {
-      outcome += curr.amount;
-    }
-
-    return outcome;
-  }, 0);
-
-  return <Stack sx={{width: '400px'}} alignItems='center'>
-    <Typography color='#F87373' variant='h1'>
-          {balance}₪
-    </Typography>
-    <Typography variant='h6'>
+  return (
+    <Card sx={{ height: '100%' }}>
+      <CardContent sx={{ p: { xs: 2.5, md: 3 }, textAlign: 'center' }}>
+        <Typography variant='subtitle1' color='text.secondary'>
           מאזן כספי
-    </Typography>
-    <Stack direction='row' justifyContent='space-around' sx={{width: 'inherit'}}>
-      <Stack>
-        <img src={saving} alt='saving' height='80px' width='80px'></img>
-        <Typography variant='body2' sx={{alignSelf: 'center'}}>{incomes}₪</Typography>
-        <Typography variant='caption'>סך כל ההכנסות</Typography>
-      </Stack>
-      <Stack>
-        <img src={broken} alt='broken' height='80px' width='80px'></img>
-        <Typography variant='body2' sx={{alignSelf: 'center'}}>{outcomes}₪</Typography>
-        <Typography variant='caption'>סך כל ההוצאות</Typography>
-      </Stack>
-    </Stack>
-  </Stack>
+        </Typography>
+        <Typography
+          variant='h2'
+          color={balance < 0 ? 'error.main' : 'primary.main'}
+          sx={{ fontWeight: 700, my: 2, fontSize: { xs: '2.75rem', md: '3.5rem' } }}
+          dir='ltr'
+        >
+          {formatMoney(balance)}
+        </Typography>
+        <Stack direction='row' spacing={1.5}>
+          <StatBox
+            label='סך כל ההכנסות'
+            value={formatMoney(income)}
+            color={brand.income}
+            icon={<img src={saving} alt='' width={48} height={48} />}
+          />
+          <StatBox
+            label='סך כל ההוצאות'
+            value={formatMoney(expense)}
+            color={brand.expense}
+            icon={<img src={broken} alt='' width={48} height={48} />}
+          />
+        </Stack>
+      </CardContent>
+    </Card>
+  );
 };
 
 export default BalanceDetails;

@@ -1,34 +1,66 @@
-import { Stack, Button, TableContainer, Typography, TableBody, TableRow, TableCell, Table } from "@mui/material";
-import moment from "moment";
-import NewTransactionDialog from "./NewTransactionDialog";
+import {
+  alpha, Avatar, Card, CardContent, List, ListItem, ListItemAvatar, ListItemText, Stack, Typography
+} from '@mui/material';
+import ReceiptLongRounded from '@mui/icons-material/ReceiptLongRounded';
+import { formatDate, formatMoney } from '../../common/finance';
+import { getCategory, INCOME_CATEGORY } from '../../common/categories';
+import IUser from '../../types/user.type';
+import ITransaction from '../../types/transaction.type';
 
-const TransactionDetails = ({user, dialogOpen, dialogClose, open}: any) => {
+const TransactionItem = ({ transaction }: { transaction: ITransaction }) => {
+  const isIncome = transaction.type === 'income';
+  const category = isIncome ? INCOME_CATEGORY : getCategory(transaction.catagory);
+  const { Icon } = category;
 
   return (
-  <Stack direction='column' sx={{width: '500px', alignItems: 'space-around'}}>
-    <Stack direction='row' justifyContent='space-between' sx={{mb: '10px'}}>
-      <Typography variant='subtitle1'>
-        פירוט טרנזקציות חודשי
+    <ListItem sx={{ borderRadius: 3, '&:hover': { bgcolor: 'action.hover' } }}>
+      <ListItemAvatar>
+        <Avatar sx={{ bgcolor: alpha(category.color, 0.15), color: category.color }}>
+          <Icon />
+        </Avatar>
+      </ListItemAvatar>
+      <ListItemText
+        primary={String(transaction.discription || category.name)}
+        secondary={`${category.name} · ${formatDate(transaction.date)}`}
+        primaryTypographyProps={{ noWrap: true, fontWeight: 500 }}
+        sx={{ minWidth: 0, textAlign: 'start' }}
+      />
+      <Typography
+        sx={{ fontWeight: 700, flexShrink: 0, marginInlineStart: '8px' }}
+        color={isIncome ? 'success.main' : 'error.main'}
+        dir='ltr'
+      >
+        {`${isIncome ? '+' : '-'}${formatMoney(Number(transaction.amount))}`}
       </Typography>
-      <Button variant='contained' sx={{backgroundColor: '#F87373', color: 'white'}} onClick={dialogOpen}>
-        הוספת טרנזקציה
-      </Button>
-    </Stack>
-    <TableContainer sx={{ height: '300px' }}>
-    <Table sx={{ height: "max-content" }}>
-      <TableBody>
-        {user.transactions.map(({ _id, date, catagory, amount, type, discription } : any) => 
-        <TableRow key={_id}>
-          <TableCell>{moment(date, "x").format("DD-MM-YYYY")}</TableCell>
-          <TableCell>{catagory}</TableCell>
-          <TableCell>{discription}</TableCell>
-          {type === 'income' ? <TableCell sx={{color: 'green', fontWeight: 'bold'}}>{amount}+</TableCell> : <TableCell sx={{color: 'red', fontWeight: 'bold'}}>{amount}-</TableCell>}
-        </TableRow>)}
-      </TableBody>
-    </Table>
-    </TableContainer>
-    <NewTransactionDialog open={open} handleClose={dialogClose}></NewTransactionDialog>
+    </ListItem>
+  );
+};
+
+const EmptyState = () => (
+  <Stack alignItems='center' spacing={1} sx={{ py: 6, color: 'text.secondary' }}>
+    <ReceiptLongRounded sx={{ fontSize: 48, opacity: 0.5 }} />
+    <Typography sx={{ fontWeight: 600 }}>עוד אין טרנזקציות</Typography>
+    <Typography variant='body2'>הוסיפו את הטרנזקציה הראשונה שלכם</Typography>
   </Stack>
-)};
+);
+
+const TransactionDetails = ({ user }: { user: IUser }) => {
+  const transactions = [...user.transactions].sort((a, b) => Number(b.date) - Number(a.date));
+
+  return (
+    <Card sx={{ height: '100%' }}>
+      <CardContent sx={{ p: { xs: 2, md: 3 }, pb: { xs: 1, md: 1 } }}>
+        <Typography variant='subtitle1' sx={{ fontWeight: 600, px: 1 }}>
+          פירוט טרנזקציות
+        </Typography>
+      </CardContent>
+      {transactions.length === 0 ? <EmptyState /> : (
+        <List sx={{ px: 1, pb: 1, maxHeight: { md: 460 }, overflowY: 'auto' }}>
+          {transactions.map((t) => <TransactionItem key={t._id} transaction={t} />)}
+        </List>
+      )}
+    </Card>
+  );
+};
 
 export default TransactionDetails;

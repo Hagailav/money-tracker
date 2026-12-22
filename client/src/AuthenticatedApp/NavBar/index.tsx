@@ -1,57 +1,56 @@
 import {
-  AppBar, Grid, Toolbar, Typography, Stack
+  AppBar, Box, Stack, Toolbar, Typography
 } from '@mui/material';
+import { Link as RouterLink, useLocation } from 'react-router-dom';
 import NavLink from './NavLink';
 import Greeting from './Greeting';
 import ColorModeButton from './ColorModeButton';
+import LogoutButton from './LogoutButton';
 import logo from '../../assets/logo.png';
+import { NAV_ITEMS, activeNavIndex } from '../navItems';
 
-interface NavBarProps {
-  height: string;
-}
+const NavBar = () => {
+  const { pathname } = useLocation();
+  const activeIndex = activeNavIndex(pathname);
 
-const NavBar = ({ height }: NavBarProps) => (
-  <AppBar position='relative' sx={{ height, minWidth: '620px' }}>
-    <Toolbar>
-      <Grid
-        container
-        flexWrap='nowrap'
-        alignItems='center'
-        justifyContent='space-between'
-      >
-        <Grid container flexWrap='nowrap' sx={{ width: 'auto' }}>
-          <Grid item>
-            <Stack direction='row'>
-              <img src={logo} alt='logo' height='40px' width='40px'></img>
-              <Typography color='#F87373' variant='h5' marginRight='50px' sx={{fontWeight: '700', alignSelf: 'center'}}>
-                מעקב כספים
-              </Typography>
-            </Stack>
-          </Grid>
-          <Grid
-            container
-            justifyContent='space-around'
-            alignItems='center'
-            wrap='nowrap'
-            sx={{ width: 'auto', height: '100%' }}
-          >
-            <NavLink to='/'>ניהול הכנסות והוצאות</NavLink>
-            <NavLink to='/calculators'>מצב חודשי</NavLink>
-            <NavLink to='/users'>ניהול פרטי משתמש</NavLink>
-          </Grid>
-        </Grid>
-        <Grid
-          container
-          sx={{ width: 'auto' }}
-          alignItems='baseline'
-          flexWrap='nowrap'
+  return (
+    <AppBar position='sticky' sx={{ pt: 'env(safe-area-inset-top)' }}>
+      <Toolbar sx={{ gap: 1, minHeight: { xs: 60, md: 68 } }}>
+        <Stack
+          direction='row'
+          alignItems='center'
+          spacing={1}
+          component={RouterLink}
+          to='/'
+          sx={{ textDecoration: 'none', flexShrink: 0 }}
         >
+          <img src={logo} alt='' width={36} height={36} />
+          <Typography variant='h6' color='primary' noWrap sx={{ fontWeight: 700 }}>
+            מעקב כספים
+          </Typography>
+        </Stack>
+
+        <Stack
+          component='nav'
+          direction='row'
+          spacing={0.5}
+          sx={{ display: { xs: 'none', md: 'flex' }, mx: 3 }}
+        >
+          {NAV_ITEMS.map((item, index) => (
+            <NavLink key={item.to} item={item} active={index === activeIndex} />
+          ))}
+        </Stack>
+
+        <Box sx={{ flexGrow: 1 }} />
+
+        <Box sx={{ display: { xs: 'none', sm: 'block' }, mx: 1 }}>
           <Greeting />
-          <ColorModeButton />
-        </Grid>
-      </Grid>
-    </Toolbar>
-  </AppBar>
-);
+        </Box>
+        <ColorModeButton />
+        <LogoutButton />
+      </Toolbar>
+    </AppBar>
+  );
+};
 
 export default NavBar;

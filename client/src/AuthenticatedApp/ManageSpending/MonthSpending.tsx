@@ -1,48 +1,49 @@
-import { Stack, Typography } from "@mui/material";
-import moment from "moment";
-import CircularProgressWithLabel from "./CircularProgressWithLabel";
-import * as AuthService from "../../services/auth.service";
+import {
+  Alert, Card, CardContent, Stack, Typography
+} from '@mui/material';
+import CircularProgressWithLabel from './CircularProgressWithLabel';
+import StatBox from '../../components/StatBox';
+import { formatMoney, monthExpenses } from '../../common/finance';
+import { brand } from '../../providers/ThemeProvider/createAppTheme';
+import IUser from '../../types/user.type';
 
-const MonthSpending = () => {
-  const MonthSpendings = () => {
-    return AuthService.getCurrentUser().transactions.reduce((allMoney: number, currTransaction: any) => {
-      const transDate = moment(currTransaction.date, "x");
-      if (transDate.month() === moment().month() && transDate.year() === moment().year() && 
-          currTransaction.type === "expense") {
-          return allMoney + currTransaction.amount;
-      }
-
-      return allMoney;
-    }, 0)
-  };
-
-  const Percentage = () => {
-    const monthSpendings: any = MonthSpendings();
-    return Math.floor((monthSpendings / AuthService.getCurrentUser().budget) * 100);
-  }
-
-  const LeftSpending = () => {
-    return AuthService.getCurrentUser().budget - MonthSpendings();
-  }
+const MonthSpending = ({ user }: { user: IUser }) => {
+  const spent = monthExpenses(user);
+  const budget = Number(user.budget) || 0;
+  const percentage = budget ? Math.floor((spent / budget) * 100) : 0;
+  const left = budget - spent;
 
   return (
-  <Stack sx={{width: '300px'}} justifyContent='space-evenly' alignItems='center'>
-    <Stack alignItems='center'>
-      <CircularProgressWithLabel amount={Percentage()}></CircularProgressWithLabel>
-      <Typography>ניהול התקציב החודשי</Typography>
-      {Percentage() > 95 ? <Typography sx={{color: 'red', fontWeight: 'bold'}}>אנא שים לב כי כמות ההוצאות גדולה</Typography> : null}
-    </Stack>
-    <Stack direction='row' justifyContent='space-around' sx={{width: 'inherit'}}>
-      <Stack>
-        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F8A1A1'}}>{MonthSpendings()}₪</Typography>
-        <Typography variant='caption'>הוצאת החודש</Typography>
-      </Stack>
-      <Stack>
-        <Typography variant='h4' sx={{alignSelf: 'center', color: '#F87373'}}>{LeftSpending()}₪</Typography>
-        <Typography variant='caption' sx={{fontWeight: 'bold'}}>נשאר לבזבז</Typography>
-      </Stack>
-    </Stack>
-  </Stack>
-)};
+    <Card sx={{ height: '100%' }}>
+      <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
+        <Typography variant='subtitle1' sx={{ fontWeight: 600 }}>
+          ניהול התקציב החודשי
+        </Typography>
+        <Typography variant='body2' color='text.secondary'>
+          {`תקציב: ${formatMoney(budget)}`}
+        </Typography>
+
+        <Stack alignItems='center' sx={{ my: 3 }}>
+          <CircularProgressWithLabel amount={percentage} />
+        </Stack>
+
+        {percentage > 95 && (
+          <Alert severity='warning' sx={{ mb: 2, borderRadius: 3 }}>
+            אנא שים לב כי כמות ההוצאות גדולה
+          </Alert>
+        )}
+
+        <Stack direction='row' spacing={1.5}>
+          <StatBox label='הוצאת החודש' value={formatMoney(spent)} color={brand.expense} />
+          <StatBox
+            label='נשאר לבזבז'
+            value={formatMoney(left)}
+            color={left < 0 ? brand.expense : brand.income}
+          />
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+};
 
 export default MonthSpending;

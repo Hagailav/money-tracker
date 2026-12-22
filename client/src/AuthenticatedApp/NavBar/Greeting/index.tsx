@@ -26,8 +26,8 @@ const Greeting = () => {
   const user = AuthService.getCurrentUser();
 
   return (
-  <Typography variant='caption'>
-    {`${getPartOfTheDay(new Date().getHours())}, ${user.firstName}`}
+  <Typography variant='body2' color='text.secondary' noWrap>
+    {`${getPartOfTheDay(new Date().getHours())}, ${user?.firstName ?? ''}`}
   </Typography>
 )};
 

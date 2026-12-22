@@ -1,24 +1,27 @@
-import { Card, CardContent, Divider, Typography, Stack } from "@mui/material";
-import PersonalDetails from "./PersonalDetails";
-import BalanceDetails from "./BalanceDetails";
-import * as AuthService from "../../services/auth.service";
+import { Grid } from '@mui/material';
+import { useState } from 'react';
+import PersonalDetails from './PersonalDetails';
+import BalanceDetails from './BalanceDetails';
+import PageHeader from '../../components/PageHeader';
+import * as AuthService from '../../services/auth.service';
+import IUser from '../../types/user.type';
 
 const Users = () => {
-  const user = AuthService.getCurrentUser();
+  const [user, setUser] = useState<IUser>(AuthService.getCurrentUser());
 
   return (
-  <Card sx={{width: '900px', height: '400px'}}>
-    <CardContent>
-      <Typography color='#F87373' variant='h6'>
-          פרטי משתמש
-        </Typography>
-      <Stack direction='row' justifyContent='space-between'>
-        <PersonalDetails user={user}/>
-        <Divider orientation="vertical" sx={{height: 'auto'}}></Divider>
-        <BalanceDetails/>
-      </Stack>
-    </CardContent>
-  </Card>
-)};
+    <>
+      <PageHeader title='פרטי משתמש' />
+      <Grid container spacing={{ xs: 2, md: 3 }}>
+        <Grid item xs={12} md={6}>
+          <PersonalDetails user={user} onSaved={() => setUser(AuthService.getCurrentUser())} />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <BalanceDetails user={user} />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
 
 export default Users;

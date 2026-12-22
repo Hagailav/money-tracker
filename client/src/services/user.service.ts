@@ -1,7 +1,8 @@
 import axios from "axios";
 import authHeader from "./auth-header";
+import { API_BASE_URL } from "./api";
 
-const API_URL = "http://localhost:8080/api/users/";
+const API_URL = `${API_BASE_URL}/users/`;
 
 export const addTransaction = (amount: Number, date: String, discription: String, catagory: String, type: String, userId: String) => {
   const headers = authHeader();

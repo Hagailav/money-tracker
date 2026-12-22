@@ -94,10 +94,7 @@ Integration (run back-end & front-end on same server/port)
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
 ### Set port
-.env
-```
-PORT=8081
-```
+The dev server port is set in `vite.config.mts` (`server.port: 8081`), which matches the API server's CORS origin.
 
 ## Project setup
 
@@ -122,3 +119,16 @@ yarn start
 Open [http://localhost:8081](http://localhost:8081) to view it in the browser.
 
 The page will reload if you make edits.
+
+### API proxy
+The client calls the API on the same origin under `/api`; Vite proxies it to the Express server
+(`http://localhost:8080`, override with the `API_TARGET` env var). To call a different API host directly
+(e.g. in a deployed build), set `VITE_API_URL`.
+
+### Using it from a phone (PWA)
+- `npm run dev:phone` exposes the dev server on your local network; open `http://<your-PC-IP>:8081` on the phone (same Wi-Fi).
+- The app is an installable PWA (manifest + service worker via `vite-plugin-pwa`). The service worker is only generated
+  in production builds: `npm run build` then `npm run preview:phone`.
+- Installing ("Add to Home Screen") and the service worker require HTTPS on the phone (`localhost` is the only exception),
+  so for a real install use an HTTPS tunnel or a deployed URL.
+- App icons are generated from `public/logo.png` with `npm run generate-pwa-assets` (config in `pwa-assets.config.ts`).

@@ -1,7 +1,8 @@
 import axios from "axios";
 import authHeader from "./auth-header";
+import { API_BASE_URL } from "./api";
 
-const API_URL = "http://localhost:8080/api/auth/";
+const API_URL = `${API_BASE_URL}/auth/`;
 
 export const register = (username: String, email: String, password: String, firstName: String, lastName: String, balance: Number, budget: Number) => {
   return axios.post(API_URL + "signup", {

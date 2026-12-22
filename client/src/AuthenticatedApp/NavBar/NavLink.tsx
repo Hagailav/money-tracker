@@ -1,40 +1,26 @@
-import { Button, useTheme } from '@mui/material';
-import {
-  LinkProps, useMatch, useResolvedPath,
-} from 'react-router-dom';
-import { forwardRef } from 'react';
-import CustomLink from '../../components/CustomLink';
+import { alpha, Button } from '@mui/material';
+import { Link as RouterLink } from 'react-router-dom';
+import { NavItem } from '../navItems';
 
-const CustomNavLink = forwardRef<HTMLAnchorElement, LinkProps>(
-  ({ children, to, ...props }: LinkProps, ref) => {
-    const resolved = useResolvedPath(to);
-    const match = useMatch({ path: resolved.pathname });
-    const theme = useTheme();
+interface NavLinkProps {
+  item: NavItem;
+  active: boolean;
+}
 
-    return (
-      <CustomLink
-        to={to}
-        ref={ref}
-        {...props}
-        style={{
-          backgroundColor: match
-            ? theme.palette.background.default : theme.palette.primary.main
-        }}
-      >
-        {children}
-      </CustomLink>
-    );
-  }
-);
-
-const NavLink = ({ children, to }: LinkProps) => (
+const NavLink = ({ item: { to, label, Icon }, active }: NavLinkProps) => (
   <Button
-    variant='contained'
-    component={CustomNavLink}
+    component={RouterLink}
     to={to}
-    sx={{ boxShadow: 'none' }}
+    startIcon={<Icon />}
+    aria-current={active ? 'page' : undefined}
+    sx={{
+      color: active ? 'primary.main' : 'text.secondary',
+      bgcolor: (theme) => (active ? alpha(theme.palette.primary.main, 0.1) : 'transparent'),
+      px: 2,
+      '& .MuiButton-startIcon': { marginInlineStart: 0, marginInlineEnd: 1 },
+    }}
   >
-    {children}
+    {label}
   </Button>
 );
 
